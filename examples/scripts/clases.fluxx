@@ -1,0 +1,93 @@
+// FluxScript X (.fluxx): todo lo de FluxScript y además clases, como en RuleScript y SScript.
+// Va en mods/TuMod/scripts/ (todas las canciones) o en mods/TuMod/data/<canción>/.
+
+import modules.Marcador; // la clase de modules/Marcador.fluxx
+
+// una clase que hereda de FlxSprite: el juego llama a su update, draw, kill...
+class Estrella extends FlxSprite
+{
+	public static var cuantas:Int = 0;
+
+	public var velocidad:Float;
+	public var vida(default, set):Int = 3;
+
+	public function new(x:Float, y:Float, velocidad:Float = 120)
+	{
+		super(x, y);
+		makeGraphic(16, 16, FlxColor.YELLOW);
+		this.velocidad = velocidad;
+		cuantas++;
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		angle += velocidad * elapsed;
+	}
+
+	function set_vida(valor:Int):Int
+	{
+		if (valor <= 0)
+			kill();
+		return vida = valor;
+	}
+}
+
+// una clase que hereda de otra del script
+class EstrellaRapida extends Estrella
+{
+	public function new(x:Float, y:Float)
+		super(x, y, 480);
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		alpha = 0.6 + Math.sin(angle / 60) * 0.4;
+	}
+}
+
+var estrellas:Array<Estrella> = [];
+var marcador:Marcador;
+
+function onCreatePost()
+{
+	for (i in 0...4)
+	{
+		var estrella:Estrella = i % 2 == 0 ? new Estrella(100 + i * 150, 80) : new EstrellaRapida(100 + i * 150, 80);
+		estrella.cameras = [camHUD];
+		add(estrella);
+		estrellas.push(estrella);
+	}
+	marcador = new Marcador('Estrellas');
+	debugPrint('Estrellas: ' + Estrella.cuantas);
+}
+
+function onBeatHit()
+{
+	if (curBeat % 8 != 0)
+		return;
+	for (estrella in estrellas)
+		if (estrella is EstrellaRapida && estrella.alive)
+		{
+			estrella.vida--;
+			marcador.sumar();
+		}
+}
+
+// valores por defecto, ...resto, ...lista y for (clave => valor in mapa)
+function promedio(primero:Float, ...resto:Float):Float
+{
+	var total:Float = primero;
+	for (n in resto)
+		total += n;
+	return total / (resto.length + 1);
+}
+
+function onSongStart()
+{
+	var notas = [4, 8, 12];
+	debugPrint('Promedio: ' + promedio(...notas));
+	var colores = ['bf' => FlxColor.CYAN, 'dad' => FlxColor.PURPLE];
+	for (quien => color in colores)
+		debugPrint('$quien: ${StringTools.hex(color, 8)}');
+}

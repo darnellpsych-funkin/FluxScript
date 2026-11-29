@@ -1,0 +1,20 @@
+// Un módulo de FluxScript X con una clase: `import modules.Marcador;` la usa en otro .fluxx
+// (también sirve `var Mod = require('modules/Marcador'); new Mod.Marcador(...)`).
+
+class Marcador
+{
+	public var nombre:String;
+	public var puntos(default, null):Int = 0;
+
+	public function new(nombre:String = 'Puntos')
+		this.nombre = nombre;
+
+	public function sumar(cuanto:Int = 1):Int
+	{
+		puntos += cuanto;
+		return puntos;
+	}
+
+	public function toString():String
+		return '$nombre: $puntos';
+}

@@ -6,7 +6,7 @@ Addon de HScript por **joaquinalonso**, exclusivo para el uso de FNF. Se piensa 
 
 FluxScript es el HScript de Psych Engine 1.0 ([hscript-iris](https://github.com/crowplexus/hscript-iris)) con cosas extra para hacer mods más rápido. Un `.hx` de Psych funciona igual en FluxScript, y todo lo nuevo es opcional.
 
-Los scripts son archivos `.flux` (y `.fluxg` para los scripts globales).
+Los scripts son archivos `.flux` (y `.fluxg` para los scripts globales). **FluxScript X**, la versión expandida con clases y lo de RuleScript y SScript, usa `.fluxx` (y `.fluxgx` para los globales): ver [FluxScript X](#fluxscript-x-fluxx-y-fluxgx).
 
 | Engine | Estado |
 |---|---|
@@ -180,6 +180,72 @@ Las ayudas cortas de los `.hxs` de Flux Engine también están en todos lados: `
 - Los errores dicen el archivo y la línea, y un error dentro de una función no apaga el script.
 - Arreglos del HScript de Psych: `i++` y `i--` sobre una variable local ya cambian el valor (antes la dejaban igual, y un `while (i < 10) { ...; i++; }` no terminaba nunca), y un error atrapado con `pcall` o en un callback no le rompe las variables a la función que se estaba ejecutando.
 
+## FluxScript X: `.fluxx` y `.fluxgx`
+
+FluxScript X es FluxScript expandido: tiene todo lo de arriba y además lo de [RuleScript](https://github.com/Kriptel/RuleScript) y SScript, como las clases en el script. Los archivos son `.fluxx`, y `.fluxgx` es su versión global (como `.fluxg`). Un `.flux` sigue igual que siempre.
+
+### Clases
+
+```haxe
+class Estrella extends FlxSprite
+{
+	public static var cuantas:Int = 0;
+	public var vida(default, set):Int = 3;
+
+	public function new(x:Float, y:Float)
+	{
+		super(x, y);
+		makeGraphic(16, 16, FlxColor.YELLOW);
+		cuantas++;
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		angle += 120 * elapsed;
+	}
+
+	function set_vida(valor:Int):Int
+	{
+		if (valor <= 0) kill();
+		return vida = valor;
+	}
+}
+
+class EstrellaRapida extends Estrella
+{
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		angle += 360 * elapsed;
+	}
+}
+
+add(new EstrellaRapida(100, 100)); // es un FlxSprite de verdad
+```
+
+- Una clase hereda de otra del script o de una clase real. Con una clase real, `new` devuelve el objeto real (se puede `add`), y con `FlxBasic`, `FlxObject`, `FlxSprite`, `FlxText`, `FlxSpriteGroup`, `FlxGroup` y `FlxSubState` el juego llama a los métodos del script: `update`, `draw`, `destroy`, `kill`, `revive` (y `create` y `close` en los substates).
+- Variables, `static`, propiedades `var x(get, set)` (también `never`/`null`), `super(...)`, `super.metodo()`, `override`, `this`, `toString()`, `abstract class` y `abstract function`, `final class`, `public`/`private`/`inline`/`dynamic`.
+- Los métodos ven las variables de afuera de la clase, las funciones de adentro de un método siguen teniendo su `this` aunque se llamen después (`on`, `task.delay`, timers), y `task.wait` funciona dentro de los métodos.
+- Una clase se puede usar antes de la línea donde está escrita.
+- `import enemigos.Jefe;` carga la clase `Jefe` de `enemigos/Jefe.fluxx` (como los paquetes de RuleScript). `require('enemigos/Jefe')` también la trae: `new modulo.Jefe()`.
+- `interface` se lee y no hace nada.
+- Con una clase real que no es de Flixel, el script usa sus propios métodos, pero el juego llama a los de la clase real (FluxScript avisa cuando pasa).
+
+### Lo de RuleScript y SScript
+
+- `valor is Tipo`, `cast(valor, Tipo)` (error si no es de ese tipo), `cast valor` y `untyped valor`.
+- Valores por defecto y el resto de los argumentos: `function f(a, b = 2, ...resto)`. Una lista como argumentos: `f(...lista)`, `new Clase(...lista)` y `[...a, ...b]`.
+- `for (clave => valor in mapa)` (también con listas, `índice => valor`, y con objetos).
+- Propiedades fuera de las clases: `var vida(get, set):Float;` con `get_vida` y `set_vida`.
+- `import haxe.ds.StringMap in Mapa;` (además de `as`) e `import Reflect.getProperty;` (un campo `static`).
+- El paquete completo sin `import`: `flixel.util.FlxColor.RED`, `new flixel.FlxSprite()`, `x is flixel.text.FlxText`.
+- Los tipos se revisan, como en SScript: `var n:Int = 1.5;` es un error (también en las variables de las clases). Los tipos que no se conocen y los abstracts (`FlxColor`, `FlxPoint`...) no se revisan.
+- `Int`, `Float`, `Bool`, `String`, `Array` y `Dynamic` se pueden usar como valores (`Std.isOfType(x, Int)`), y `Std.isOfType` también funciona con las clases del script.
+- `#if FLUXSCRIPT_X ... #end`.
+
+Ejemplos: [`scripts/clases.fluxx`](examples/scripts/clases.fluxx), el módulo [`modules/Marcador.fluxx`](examples/modules/Marcador.fluxx) y el global [`scripts/global/tiempo.fluxgx`](examples/scripts/global/tiempo.fluxgx).
+
 ## En Flux Engine
 
 - **Canciones**: `mods/TuMod/scripts/` (todas las canciones), `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`, igual que los `.hx`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, `onEvent`...).
@@ -188,6 +254,7 @@ Las ayudas cortas de los `.hxs` de Flux Engine también están en todos lados: `
 - Además tienen todo el preset de los `.hxs` de Flux (`makeText`, `makeSprite`, `tween`, `timer`, `switchState`, `importScript`...), también en los módulos de `require`.
 - En los scripts globales, los `task.wait` y `task.delay` siguen aunque cambie el menú o la canción.
 - Desde Lua: `runFluxScript(código, ?función, ?argumentos)`, `addFluxScript('scripts/algo.flux')` y `runFluxFunction('fluxscript', función, argumentos)`.
+- FluxScript X: los `.fluxx` van en los mismos lugares que los `.flux`, y los `.fluxgx` son los globales (en `mods/TuMod/scripts/`). Desde Lua: `runFluxScriptX(código, ?función, ?argumentos)` y `runFluxFunction('fluxscriptx', ...)`.
 
 ## Ejemplos
 
@@ -198,6 +265,8 @@ En [`examples/`](examples) (para Flux Engine):
 - [`scripts/estilo-luau.flux`](examples/scripts/estilo-luau.flux): lo de Luau (`task.wait`, `task.spawn`, `require`, `pcall`...), con el módulo [`modules/cuenta.flux`](examples/modules/cuenta.flux).
 - [`scripts/global/contador.flux`](examples/scripts/global/contador.flux): un script global.
 - [`states/MainMenuState.flux`](examples/states/MainMenuState.flux): un script del menú principal.
+- [`scripts/clases.fluxx`](examples/scripts/clases.fluxx): FluxScript X (clases que heredan de FlxSprite y de otras clases, `is`, `...resto`, `for (k => v in mapa)`), con la clase del módulo [`modules/Marcador.fluxx`](examples/modules/Marcador.fluxx).
+- [`scripts/global/tiempo.fluxgx`](examples/scripts/global/tiempo.fluxgx): un FluxScript X global con una clase que hereda de FlxText.
 
 ## Agregarlo a un engine
 
@@ -238,6 +307,7 @@ Más cosas para el engine:
 - `FluxScript.findFile` y `FluxScript.readFile`: cómo se buscan y leen los archivos de `require`, `importScript`, `fileExists` y `readFile` (FluxPsych ya busca en los mods de Psych).
 - `script.usePreset('MiEngine', función)`: lo que se le pone al script queda anotado y se les pone también a sus módulos de `require`. `FluxLib.clearModules()` los vuelve a cargar (FluxFlixel lo hace al cambiar de estado).
 - Sin Flixel, `FluxTasks.update(segundos)` en cada frame hace andar los `task.wait` (con FluxFlixel se usan los FlxTimer).
+- FluxScript X: un archivo `.fluxx` o `.fluxgx` es expandido solo (`FluxScript.isExpandedFile`), o `new FluxScript(código, nombre, padre, true)`. FluxFlixel agrega los FluxHost de Flixel (`fluxscript.FluxHosts`); para que el juego llame a los métodos del script en una clase propia del engine, se agrega su FluxHost con `FluxClass.registerHost('mi.paquete.MiClase', args -> new MiClaseHost(args))` (ver `FluxHosts.hx`).
 
 Ojo con el "sin `import`": una clase que el juego no usa en ninguna parte no queda en el ejecutable, así que tampoco se puede usar desde un script.
 
@@ -250,6 +320,9 @@ Ojo con el "sin `import`": una clase que el juego no usa en ninguna parte no que
 - `src/fluxscript/FluxTasks.hx`: las esperas y las tareas (`FluxTask`).
 - `src/fluxscript/FluxLib.hx`: lo de Lua y Luau (`task`, `require`, `print`, `typeof`, `pcall`, `math`, `os`...).
 - `src/fluxscript/FluxClasses.hx`: las clases sin `import`.
+- `src/fluxscript/FluxClass.hx`: las clases de FluxScript X (`FluxClass`, sus objetos `FluxObject`, `super` y los `FluxHost`).
+- `src/fluxscript/FluxHosts.hx`: las clases de Flixel de las que puede heredar una clase de FluxScript X.
+- `src/fluxscript/FluxStd.hx`: el `Std` de FluxScript X (`Std.isOfType` con las clases del script).
 - `src/fluxscript/FluxFlixel.hx`: lo de Flixel (`FlxColor`, `wait`, `every`, `color`, las esperas con FlxTimer y el preset de los `.hxs`).
 - `src/fluxscript/psych/FluxPsych.hx`: lo de Psych Engine 1.0 (la API de Lua, el preset de los `.hx` y los archivos en los mods).
 
@@ -260,7 +333,7 @@ cd test
 haxe test.hxml
 ```
 
-Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require` y lo de Luau) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
+Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo de Luau y las clases de FluxScript X, en `TestClases.hx`) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
 
 ## Créditos
 
@@ -268,4 +341,5 @@ Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require` y lo 
 - [hscript-iris](https://github.com/crowplexus/hscript-iris) de crowplexus, el HScript de Psych Engine 1.0.
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine) de ShadowMario y su equipo: los nombres y el comportamiento de la API de Lua.
 - [Luau](https://luau.org) (Roblox): la idea de `task`, `require`, `typeof` y las ayudas de `math`.
+- [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel y SScript de TahirKarabekiroglu: la idea y la sintaxis de lo de FluxScript X (clases, propiedades, `...resto`, `for (k => v in x)`, `import in`, los tipos revisados).
 - [HaxeFlixel](https://haxeflixel.com).

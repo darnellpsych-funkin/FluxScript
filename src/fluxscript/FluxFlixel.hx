@@ -76,6 +76,12 @@ class FluxFlixel
 			FluxClasses.alias(name, FluxColor);
 		for (name in ['FlxPoint', 'flixel.math.FlxPoint'])
 			FluxClasses.alias(name, flixel.math.FlxPoint.FlxBasePoint);
+		// typedefs de clases genéricas (para `new` y para `extends` en FluxScript X)
+		for (name in ['FlxGroup', 'flixel.group.FlxGroup'])
+			FluxClasses.alias(name, flixel.group.FlxGroup.FlxTypedGroup);
+		for (name in ['FlxSpriteGroup', 'flixel.group.FlxSpriteGroup'])
+			FluxClasses.alias(name, flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup);
+		FluxHosts.register(); // clases del script que heredan de FlxSprite, FlxText, FlxSpriteGroup...
 		for (name in ['FlxAxes', 'flixel.util.FlxAxes'])
 			FluxClasses.alias(name, {X: flixel.util.FlxAxes.X, Y: flixel.util.FlxAxes.Y, XY: flixel.util.FlxAxes.XY, NONE: flixel.util.FlxAxes.NONE});
 		for (name in ['FlxTextAlign', 'flixel.text.FlxTextAlign', 'flixel.text.FlxText.FlxTextAlign'])
