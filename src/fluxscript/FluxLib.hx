@@ -159,17 +159,20 @@ class FluxLib
 		script.set('toJson', function(value:Dynamic, ?pretty:Bool = false):String return haxe.Json.stringify(value, null, pretty ? '\t' : null));
 	}
 
-	/** "utilidades" -> utilidades.flux (o .hx), buscado con FluxScript.findFile. */
+	/** "utilidades" -> utilidades.flux (o .fluxx, o .hx), buscado con FluxScript.findFile. */
 	public static function findScript(script:FluxScript, name:String):String
 	{
 		if (name == null || name.length == 0)
 			return null;
 		var lower:String = name.toLowerCase();
-		var candidates:Array<String> = (lower.endsWith('.flux') || lower.endsWith('.fluxg') || lower.endsWith('.hx')) ? [name] : [
+		var known:Bool = lower.endsWith('.flux') || lower.endsWith('.fluxg') || lower.endsWith('.hx') || FluxScript.isExpandedFile(lower);
+		// desde un .fluxx se busca primero el .fluxx
+		var candidates:Array<String> = known ? [name] : (script.expanded ? [name + '.fluxx', name + '.flux', name + '.hx', name] : [
 			name + '.flux',
+			name + '.fluxx',
 			name + '.hx',
 			name
-		];
+		]);
 		for (candidate in candidates)
 		{
 			var file:String = FluxScript.findFile(candidate, script);
@@ -221,6 +224,37 @@ class FluxLib
 		entry.loading = false;
 		entry.exports = module.returnedValue ? module.returnValue : exportsOf(module, before);
 		return entry.exports;
+	}
+
+	/**
+	 * FluxScript X: `import enemigos.Jefe;` busca enemigos/Jefe.fluxx (o Jefe.fluxx al lado
+	 * del script), lo carga con require y devuelve su clase `Jefe` (null si no hay archivo).
+	 */
+	public static function importClass(script:FluxScript, path:String):FluxClass
+	{
+		var parts:Array<String> = path.split('.');
+		var className:String = parts[parts.length - 1];
+		var names:Array<String> = [parts.join('/')];
+		if (parts.length > 1)
+			names.push(className);
+		for (name in names)
+		{
+			var file:String = null;
+			for (ext in ['.fluxx', '.fluxgx'])
+			{
+				file = FluxScript.findFile(name + ext, script);
+				if (file != null)
+					break;
+			}
+			if (file == null)
+				continue;
+			var exports:Dynamic = requireModule(script, file);
+			var found:Dynamic = exports != null ? Reflect.field(exports, className) : null;
+			if (found != null && Std.isOfType(found, FluxClass))
+				return cast found;
+			throw '$file no tiene la clase $className';
+		}
+		return null;
 	}
 
 	static function exportsOf(module:FluxScript, before:Map<String, Dynamic>):Dynamic

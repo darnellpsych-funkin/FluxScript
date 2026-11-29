@@ -1,0 +1,50 @@
+// FluxScript X global (.fluxgx): va en mods/TuMod/scripts/ (o un .fluxx en mods/TuMod/scripts/global/).
+// Corre siempre, en todos los menús y canciones, y no se reinicia.
+
+// una clase que dura toda la partida
+class Reloj
+{
+	public var segundos(default, null):Float = 0;
+
+	public function new() {}
+
+	public function avanzar(elapsed:Float)
+		segundos += elapsed;
+
+	public function texto():String
+	{
+		var total:Int = Std.int(segundos);
+		return 'Jugando: ${Std.int(total / 60)}:${StringTools.lpad(Std.string(total % 60), '0', 2)}';
+	}
+}
+
+// un texto del juego con un método del script: update lo llama el juego
+class TextoReloj extends FlxText
+{
+	var reloj:Reloj;
+
+	public function new(reloj:Reloj)
+	{
+		super(10, FlxG.height - 30, 0, '', 16);
+		scrollFactor.set();
+		this.reloj = reloj;
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		text = reloj.texto();
+	}
+}
+
+var reloj = new Reloj();
+
+function onUpdate(elapsed:Float)
+	reloj.avanzar(elapsed);
+
+function onStateCreatePost(estado)
+{
+	if (estado is PlayState)
+		return; // en las canciones no
+	estado.add(new TextoReloj(reloj));
+}

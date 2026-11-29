@@ -52,7 +52,7 @@ class TestCore
 			var path:String = dir + '/' + entry;
 			if (sys.FileSystem.isDirectory(path))
 				listFiles(path, out);
-			else if (StringTools.endsWith(entry, '.flux') || StringTools.endsWith(entry, '.fluxg'))
+			else if (StringTools.endsWith(entry, '.flux') || StringTools.endsWith(entry, '.fluxg') || FluxScript.isExpandedFile(entry))
 				out.push(path);
 		}
 	}
@@ -182,6 +182,7 @@ class TestCore
 		}
 
 		TestLuau.run(check, script, errors, warnings);
+		TestClases.run(check);
 
 		Sys.println('FluxScript (núcleo): $passes OK, $fails fallos');
 		if (fails > 0)

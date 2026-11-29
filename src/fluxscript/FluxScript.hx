@@ -2,6 +2,8 @@ package fluxscript;
 
 import crowplexus.hscript.Expr;
 import crowplexus.hscript.Printer;
+import crowplexus.hscript.Tools;
+import fluxscript.FluxClass;
 import fluxscript.FluxTasks.FluxTask;
 
 /**
@@ -19,6 +21,13 @@ import fluxscript.FluxTasks.FluxTask;
  *  - `importCode(código)`, `importScript`, `wait`/`every` y el preset de los .hxs
  *    (con FluxFlixel), y la API de Lua de Psych (con fluxscript.psych.FluxPsych).
  *
+ * FluxScript X (`expanded`, los `.fluxx`): todo lo de arriba y además lo de RuleScript y
+ * SScript: clases en el script (`class Jefe extends Enemigo`, también de clases reales
+ * como FlxSprite), propiedades `var x(get, set)`, `static`, `super`, `valor is Tipo`,
+ * `cast`, valores por defecto, `function f(...resto)` y `f(...lista)`, `for (k => v in
+ * mapa)`, `import ... in`, `import Clase.campo`, `import` de clases de otros `.fluxx`,
+ * `interface`, tipos revisados (`var n:Int = 1.5` es un error) y `#if FLUXSCRIPT_X`.
+ *
  * Uso básico (en un engine):
  *   var script = new FluxScript(codigo, 'mods/x/scripts/hola.flux', FlxG.state);
  *   FluxPsych.apply(script);         // Psych Engine 1.0.4 (ya incluye FluxFlixel)
@@ -28,7 +37,22 @@ import fluxscript.FluxTasks.FluxTask;
 @:allow(fluxscript.FluxLib)
 class FluxScript
 {
-	public static inline var VERSION:String = '1.1.0';
+	public static inline var VERSION:String = '1.2.0';
+
+	/** Las extensiones de FluxScript X (expandido): `.fluxx` y su versión global `.fluxgx`. */
+	public static var EXPANDED_EXTENSIONS(default, null):Array<String> = ['.fluxx', '.fluxgx'];
+
+	/** Si un archivo es de FluxScript X (por su extensión). */
+	public static function isExpandedFile(path:String):Bool
+	{
+		if (path == null)
+			return false;
+		var lower:String = path.toLowerCase();
+		for (ext in EXPANDED_EXTENSIONS)
+			if (StringTools.endsWith(lower, ext))
+				return true;
+		return false;
+	}
 
 	/** Datos que comparten todos los FluxScript y duran toda la partida (`shared.monedas = 5`). */
 	public static var shared(default, null):Dynamic = {};
@@ -108,6 +132,9 @@ class FluxScript
 	/** Nombre del script (la ruta del archivo) para los errores. */
 	public var name(default, null):String;
 
+	/** FluxScript X: clases, propiedades, `is`, `...resto` (los `.fluxx`). */
+	public var expanded(default, null):Bool = false;
+
 	public var interp(default, null):FluxInterp;
 	public var parser(default, null):FluxParser;
 
@@ -179,28 +206,35 @@ class FluxScript
 	 * @param code   el código
 	 * @param name   nombre para los errores (normalmente la ruta del archivo)
 	 * @param parent el objeto cuyos campos se usan directo (el estado del juego)
+	 * @param expanded FluxScript X (clases, propiedades, `is`...); por defecto, si `name` termina en .fluxx o .fluxgx
 	 */
-	public function new(code:String, ?name:String, ?parent:Dynamic)
+	public function new(code:String, ?name:String, ?parent:Dynamic, ?expanded:Null<Bool>)
 	{
 		this.code = code;
 		this.name = name != null ? name : 'FluxScript';
+		this.expanded = expanded != null ? expanded : isExpandedFile(name);
 
-		parser = makeParser();
+		parser = makeParser(this.expanded);
 
 		interp = new FluxInterp();
+		interp.expanded = this.expanded;
+		interp.script = this;
 		interp.parent = parent;
 		interp.warningHandler = function(message:String) warn(message);
 		preset();
 	}
 
-	static function makeParser():FluxParser
+	static function makeParser(expanded:Bool = false):FluxParser
 	{
 		var parser:FluxParser = new FluxParser();
 		parser.allowJSON = true;
 		parser.allowTypes = true;
 		parser.allowMetadata = true;
+		parser.expanded = expanded;
 		for (key => value in defines)
 			parser.preprocesorValues.set(key, value);
+		if (expanded)
+			parser.preprocesorValues.set('FLUXSCRIPT_X', true);
 		return parser;
 	}
 
@@ -208,11 +242,11 @@ class FluxScript
 	 * Revisa si el código se puede leer, sin ejecutarlo.
 	 * Devuelve null si está bien, o el error (con la línea).
 	 */
-	public static function checkSyntax(code:String, ?name:String):String
+	public static function checkSyntax(code:String, ?name:String, ?expanded:Null<Bool>):String
 	{
 		try
 		{
-			makeParser().parseString(FluxSyntax.process(code) + '\n', name != null ? name : 'FluxScript');
+			makeParser(expanded != null ? expanded : isExpandedFile(name)).parseString(FluxSyntax.process(code) + '\n', name != null ? name : 'FluxScript');
 			return null;
 		}
 		catch (e:Dynamic)
@@ -227,7 +261,7 @@ class FluxScript
 	{
 		if (path == null || !sys.FileSystem.exists(path))
 			return null;
-		return new FluxScript(sys.io.File.getContent(path), path, parent);
+		return new FluxScript(sys.io.File.getContent(path), path, parent, isExpandedFile(path));
 	}
 	#end
 
@@ -252,6 +286,21 @@ class FluxScript
 		set('shared', shared);
 		set('scriptName', name);
 		set('FLUXSCRIPT_VERSION', VERSION);
+		if (expanded)
+		{
+			set(FluxParser.IS_FUNCTION, FluxClass.isOf); // `valor is Tipo`
+			set(FluxParser.CAST_FUNCTION, FluxClass.castTo); // `cast(valor, Tipo)`
+			set(FluxParser.KV_FUNCTION, FluxInterp.keyValues); // `for (k => v in x)`
+			set('Std', FluxStd); // Std.isOfType también con las clases del script
+			// los tipos básicos como valores (`x is Int`, `Std.isOfType(x, Float)`)
+			set('Int', Int);
+			set('Float', Float);
+			set('Bool', Bool);
+			set('String', String);
+			set('Array', Array);
+			set('Dynamic', Dynamic);
+			set('FLUXSCRIPT_X', true);
+		}
 
 		set('trace', Reflect.makeVarArgs(function(args:Array<Dynamic>) {
 			var pos = interp.posInfos();
@@ -360,7 +409,41 @@ class FluxScript
 	{
 		// el salto de línea final evita que el parser lea de más si el archivo termina en "#end"
 		var expr:Expr = parser.parseString(FluxSyntax.process(source) + '\n', origin != null ? origin : name);
-		return FluxAsync.transform(expr, warn);
+		expr = FluxAsync.transform(expr, warn);
+		if (expanded)
+			prepareClasses(expr);
+		return expr;
+	}
+
+	/** task.wait también dentro de los métodos de las clases del script. */
+	function prepareClasses(e:Expr):Void
+	{
+		if (e == null)
+			return;
+		var decl:ClassDecl = FluxParser.classOf(e);
+		if (decl == null)
+		{
+			Tools.iter(e, prepareClasses);
+			return;
+		}
+		for (field in decl.fields)
+			switch (field.kind)
+			{
+				case KFunction(f):
+					#if hscriptPos
+					var fn:Expr = {e: EFunction(f.args, f.expr, null, f.ret), pmin: f.expr.pmin, pmax: f.expr.pmax, origin: f.expr.origin, line: f.expr.line};
+					#else
+					var fn:Expr = EFunction(f.args, f.expr, null, f.ret);
+					#end
+					switch (Tools.expr(FluxAsync.transform(fn, warn)))
+					{
+						case EFunction(args, body, _, _):
+							f.args = args;
+							f.expr = body;
+						default:
+					}
+				default:
+			}
 	}
 
 	/** Si existe la función (o hay funciones agregadas con on()). */
@@ -516,6 +599,8 @@ class FluxScript
 	{
 		active = false;
 		cancelTasks();
+		if (expanded && interp != null)
+			FluxClass.forget(interp);
 		listeners = new Map<String, Array<Dynamic>>();
 		if (interp != null)
 			interp.parent = null;
