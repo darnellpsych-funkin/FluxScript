@@ -26,6 +26,8 @@ using StringTools;
  *  - Lo del preset de los .hxs (si el engine no lo puso ya): makeText, makeSprite,
  *    addAnim, playAnim, screenCenter, tween, tweenColor, cancelTweens, timer, lerp,
  *    clamp, randomInt, randomFloat, randomBool y el mouse (mouseX, mouseClicked...).
+ *  - Las palancas y los gatillos del control (si el engine no los puso ya): getStick,
+ *    getStickStrength, getStickAngle y getTrigger (ver FluxGamepad).
  */
 class FluxFlixel
 {
@@ -64,6 +66,9 @@ class FluxFlixel
 		});
 
 		hxs(script);
+		#if FLX_GAMEPAD
+		sticks(script);
+		#end
 	}
 
 	/** Los abstracts de Flixel/OpenFL con un valor que sí existe al correr el script, y las esperas de task. */
@@ -233,6 +238,29 @@ class FluxFlixel
 		});
 		#end
 	}
+
+	// ------------------------------------------------------------------
+	// Las palancas y los gatillos del control (solo lo que el engine no puso)
+	// ------------------------------------------------------------------
+
+	#if FLX_GAMEPAD
+	static function sticks(script:FluxScript):Void
+	{
+		script.setDefault('getStick', function(?side:Dynamic = true, ?gamepad:Dynamic):Dynamic {
+			return FluxGamepad.stick(FluxGamepad.isLeft(side), FluxGamepad.idOf(gamepad));
+		});
+		script.setDefault('getStickStrength', function(?side:Dynamic = true, ?gamepad:Dynamic):Float {
+			return FluxGamepad.strength(FluxGamepad.isLeft(side), FluxGamepad.idOf(gamepad));
+		});
+		script.setDefault('getStickAngle', function(?side:Dynamic = true, ?gamepad:Dynamic):Float {
+			final value:Float = FluxGamepad.angle(FluxGamepad.isLeft(side), FluxGamepad.idOf(gamepad));
+			return Math.isNaN(value) ? -1 : value; // -1 con la palanca en el centro, como en Lua
+		});
+		script.setDefault('getTrigger', function(?side:Dynamic = true, ?gamepad:Dynamic):Float {
+			return FluxGamepad.trigger(FluxGamepad.isLeft(side), FluxGamepad.idOf(gamepad));
+		});
+	}
+	#end
 
 	/** [0, 1, 2] o "0,1,2". */
 	public static function indicesOf(value:Dynamic):Array<Int>

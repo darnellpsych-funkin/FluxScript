@@ -169,6 +169,20 @@ Los tags son los mismos que usan los `.lua` (`setVar`/`getVar`), así que un `.l
 
 Las ayudas cortas de los `.hxs` de Flux Engine también están en todos lados: `makeSprite(x, y, 'imagen')`, `makeAnimatedSprite(x, y, 'atlas')`, `makeText(x, y, ancho, 'texto', 24)`, `addAnim(sprite, 'idle', 'prefijo', 24, true)`, `tween(obj, {alpha: 0}, 1, 'quadOut', alTerminar)`, `tweenColor`, `cancelTweens`, `timer(1.5, función, vueltas)`, `lerp`, `clamp`, `randomInt`/`Float`/`Bool`, `switchState('MainMenuState')`, `resetState()` y el mouse (`mouseX()`, `mouseY()`, `mouseOverlaps(sprite)`...). Si el engine ya tiene las suyas, se usan las del engine.
 
+### Las palancas del control
+
+Las palancas y los gatillos del control, con los mismos nombres y valores que en [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) y en Flux Engine:
+
+```haxe
+var palanca = getStick();          // {x, y}, de -1 a 1 (abajo y derecha positivos)
+var otra = getStick('right');      // la palanca derecha (también getStick(false))
+var fuerza = getStickStrength();   // de 0 a 1
+var angulo = getStickAngle();      // en grados: 0 es la derecha y 90 arriba; -1 en el centro
+var gatillo = getTrigger('right'); // de 0 a 1
+```
+
+La palanca se lee con una **zona muerta redonda**: hasta el 25% da 0 (así un control gastado no mueve nada solo), y desde ahí crece hasta 1 al 95%, sin saltos. El último parámetro (opcional) es el número del control; sin él, el último que se usó. En un `.lua`, `getStick` devuelve una lista (`palanca[1]` es la x); en FluxScript, `palanca.x` y `palanca.y`. Si el engine ya tiene las suyas, se usan las del engine (en Flux Engine, con su opción de zona muerta). Ejemplo: [`scripts/palancas.flux`](examples/scripts/palancas.flux).
+
 ### Otros
 
 - `importCode(código)`: ejecuta más código en el mismo script (comparten variables y funciones).
@@ -267,6 +281,7 @@ En [`examples/`](examples) (para Flux Engine):
 - [`states/MainMenuState.flux`](examples/states/MainMenuState.flux): un script del menú principal.
 - [`scripts/clases.fluxx`](examples/scripts/clases.fluxx): FluxScript X (clases que heredan de FlxSprite y de otras clases, `is`, `...resto`, `for (k => v in mapa)`), con la clase del módulo [`modules/Marcador.fluxx`](examples/modules/Marcador.fluxx).
 - [`scripts/global/tiempo.fluxgx`](examples/scripts/global/tiempo.fluxgx): un FluxScript X global con una clase que hereda de FlxText.
+- [`scripts/palancas.flux`](examples/scripts/palancas.flux): un cuadrado que se mueve con la palanca del control, crece con el gatillo y apunta con la otra palanca.
 
 ## Agregarlo a un engine
 
@@ -301,6 +316,7 @@ Más cosas para el engine:
 - `FluxScript.defines.set('MI_ENGINE', true)`: para `#if MI_ENGINE` en los scripts.
 - `FluxClasses.addPackage('mi.paquete.')` y `FluxClasses.alias('Nombre', valor)`: más clases para usar sin `import`.
 - `FluxClasses.resolver`: el equivalente de los `import` de otros engines (por ejemplo `funkin.game.PlayState` de Codename).
+- `FluxGamepad.reader`: cómo lee el engine las palancas (`getStick` y las demás la usan), si ya tiene su lectura; si no, `FluxGamepad.deadZone` es la zona muerta (0.25).
 - `FluxScript.checkSyntax(código, nombre)`: revisa el código sin ejecutarlo (null si está bien, o el error).
 - `script.persistent = true` para los scripts globales: sus `task.wait` siguen al cambiar de estado y sus módulos no se borran.
 - `script.onPrint` (o `FluxScript.defaultPrintHandler`): dónde van los `print`.
@@ -324,6 +340,7 @@ Ojo con el "sin `import`": una clase que el juego no usa en ninguna parte no que
 - `src/fluxscript/FluxHosts.hx`: las clases de Flixel de las que puede heredar una clase de FluxScript X.
 - `src/fluxscript/FluxStd.hx`: el `Std` de FluxScript X (`Std.isOfType` con las clases del script).
 - `src/fluxscript/FluxFlixel.hx`: lo de Flixel (`FlxColor`, `wait`, `every`, `color`, las esperas con FlxTimer y el preset de los `.hxs`).
+- `src/fluxscript/FluxGamepad.hx`: las palancas y los gatillos del control (`getStick`, `getStickStrength`, `getStickAngle` y `getTrigger`).
 - `src/fluxscript/psych/FluxPsych.hx`: lo de Psych Engine 1.0 (la API de Lua, el preset de los `.hx` y los archivos en los mods).
 
 ## Pruebas
@@ -333,7 +350,7 @@ cd test
 haxe test.hxml
 ```
 
-Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo de Luau y las clases de FluxScript X, en `TestClases.hx`) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
+Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo de Luau, las clases de FluxScript X, en `TestClases.hx`, y la cuenta de las palancas, en `TestGamepad.hx`) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
 
 ## Créditos
 
@@ -342,4 +359,5 @@ Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo d
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine) de ShadowMario y su equipo: los nombres y el comportamiento de la API de Lua.
 - [Luau](https://luau.org) (Roblox): la idea de `task`, `require`, `typeof` y las ayudas de `math`.
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel y SScript de TahirKarabekiroglu: la idea y la sintaxis de lo de FluxScript X (clases, propiedades, `...resto`, `for (k => v in x)`, `import in`, los tipos revisados).
+- [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) de BrenoCooler98 y StefanDeluxe93 (Apache 2.0): los nombres y los valores de `getStick`, `getStickStrength`, `getStickAngle` y `getTrigger`, y la cuenta de la zona muerta redonda (`FluxGamepad.hx` lo dice en su encabezado, con lo que cambia).
 - [HaxeFlixel](https://haxeflixel.com).
