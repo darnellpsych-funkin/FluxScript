@@ -183,6 +183,7 @@ class TestCore
 
 		TestLuau.run(check, script, errors, warnings);
 		TestClases.run(check);
+		TestGamepad.run(check);
 
 		Sys.println('FluxScript (núcleo): $passes OK, $fails fallos');
 		if (fails > 0)

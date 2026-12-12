@@ -3,8 +3,8 @@
 	"url": "https://github.com/darnellpsych-funkin/FluxScript",
 	"description": "Addon de HScript para FNF: el HScript de Psych Engine 1.0 con clases sin import, campos del juego directo, textos con variables, on(), shared, lo de Luau y la API de Lua de Psych. FluxScript X (.fluxx): clases en el script y lo de RuleScript y SScript.",
 	"tags": ["fnf", "hscript", "scripting", "psych", "flixel"],
-	"version": "1.2.0",
-	"releasenote": "FluxScript X (.fluxx y .fluxgx): clases en el script (también de FlxSprite y compañía), propiedades, static, super, is, cast, valores por defecto, ...resto, for (k => v in x) y tipos revisados.",
+	"version": "1.3.0",
+	"releasenote": "Las palancas y los gatillos del control: getStick, getStickStrength, getStickAngle y getTrigger, con zona muerta redonda (los mismos nombres que en MultiSlice y Flux Engine); el engine puede poner su propia lectura con FluxGamepad.reader.",
 	"classPath": "src",
 	"dependencies": {
 		"hscript-iris": ""
