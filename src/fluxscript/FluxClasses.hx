@@ -69,6 +69,16 @@ class FluxClasses
 		'shaders.',
 		'cutscenes.',
 		'flxanimate.',
+		#if (FLUX_SLICE || PSLICE)
+		// P-Slice Engine (y Flux Slice Engine): sus menús, el freeplay, los resultados y los diálogos
+		'mikolka.vslice.ui.',
+		'mikolka.vslice.ui.title.',
+		'mikolka.vslice.freeplay.',
+		'mikolka.vslice.charSelect.',
+		'mikolka.vslice.results.',
+		'mikolka.stages.cutscenes.dialogueBox.',
+		'mikolka.compatibility.',
+		#end
 		// V-Slice y Codename Engine
 		'funkin.',
 		'funkin.play.',
