@@ -2,7 +2,7 @@
 
 # FluxScript
 
-Addon de HScript por **joaquinalonso**, exclusivo para el uso de FNF. Se piensa expandir a P-Slice Engine y muchos más.
+Addon de HScript por **joaquinalonso**, exclusivo para el uso de FNF. Ya anda en Psych Engine 1.0, P-Slice Engine y sus forks, y se piensa expandir a muchos más.
 
 FluxScript es el HScript de Psych Engine 1.0 ([hscript-iris](https://github.com/crowplexus/hscript-iris)) con cosas extra para hacer mods más rápido. Un `.hx` de Psych funciona igual en FluxScript, y todo lo nuevo es opcional.
 
@@ -11,8 +11,9 @@ Los scripts son archivos `.flux` (y `.fluxg` para los scripts globales). **FluxS
 | Engine | Estado |
 |---|---|
 | [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
+| [Flux Slice Engine](https://github.com/darnellpsych-funkin/Flux-Slice-Engine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
 | Psych Engine 1.0.4 | Se puede agregar (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
-| P-Slice Engine | Próximamente |
+| P-Slice Engine 3.4 | Se puede agregar, con `PSLICE` (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 
 ## Lo nuevo
 
@@ -260,7 +261,9 @@ add(new EstrellaRapida(100, 100)); // es un FlxSprite de verdad
 
 Ejemplos: [`scripts/clases.fluxx`](examples/scripts/clases.fluxx), el módulo [`modules/Marcador.fluxx`](examples/modules/Marcador.fluxx) y el global [`scripts/global/tiempo.fluxgx`](examples/scripts/global/tiempo.fluxgx).
 
-## En Flux Engine
+## En Flux Engine y Flux Slice Engine
+
+Flux Slice Engine (el fork de P-Slice) trae lo mismo; sus menús se llaman como los de P-Slice (`TitleState`, `MainMenuState`, `StoryMenuState`, `FreeplayState`...).
 
 - **Canciones**: `mods/TuMod/scripts/` (todas las canciones), `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`, igual que los `.hx`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, `onEvent`...).
 - **Menús**: `mods/TuMod/states/MainMenuState.flux` (o el menú que sea). `switchState('MiMenu')` abre `states/MiMenu.flux` como un menú propio.
@@ -286,6 +289,8 @@ En [`examples/`](examples) (para Flux Engine):
 ## Agregarlo a un engine
 
 Necesita `hscript-iris` (Psych 1.0 ya lo trae) y Flixel. `fluxscript.psych.FluxPsych` está hecho para Psych Engine 1.0.4. Con `-D hscriptPos` (Psych ya lo tiene) los errores dicen la línea.
+
+En **P-Slice Engine** agrega `<define name="PSLICE" />` en `Project.xml`: así FluxPsych usa los menús de P-Slice (`mikolka.vslice.ui`), su `DialogueBoxPsych` y su `ErrorHandledRuntimeShader`, y sus paquetes de `mikolka` se pueden usar sin `import`. Flux Slice Engine ya lo hace con su define `FLUX_SLICE`.
 
 1. Copia `src/fluxscript` a la carpeta `source/` del engine (así lo hace Flux Engine), o instálalo con `haxelib git fluxscript https://github.com/darnellpsych-funkin/FluxScript` y agrega `<haxelib name="fluxscript" />` en `Project.xml`.
 2. Crea los scripts y llama sus funciones:
@@ -341,7 +346,7 @@ Ojo con el "sin `import`": una clase que el juego no usa en ninguna parte no que
 - `src/fluxscript/FluxStd.hx`: el `Std` de FluxScript X (`Std.isOfType` con las clases del script).
 - `src/fluxscript/FluxFlixel.hx`: lo de Flixel (`FlxColor`, `wait`, `every`, `color`, las esperas con FlxTimer y el preset de los `.hxs`).
 - `src/fluxscript/FluxGamepad.hx`: las palancas y los gatillos del control (`getStick`, `getStickStrength`, `getStickAngle` y `getTrigger`).
-- `src/fluxscript/psych/FluxPsych.hx`: lo de Psych Engine 1.0 (la API de Lua, el preset de los `.hx` y los archivos en los mods).
+- `src/fluxscript/psych/FluxPsych.hx`: lo de Psych Engine 1.0 (la API de Lua, el preset de los `.hx` y los archivos en los mods), también en P-Slice Engine.
 
 ## Pruebas
 
@@ -357,6 +362,7 @@ Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo d
 - FluxScript: joaquinalonso.
 - [hscript-iris](https://github.com/crowplexus/hscript-iris) de crowplexus, el HScript de Psych Engine 1.0.
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine) de ShadowMario y su equipo: los nombres y el comportamiento de la API de Lua.
+- [P-Slice Engine](https://github.com/Psych-Slice/P-Slice) de mikolka9144: dónde están sus menús, sus diálogos y su shader.
 - [Luau](https://luau.org) (Roblox): la idea de `task`, `require`, `typeof` y las ayudas de `math`.
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel y SScript de TahirKarabekiroglu: la idea y la sintaxis de lo de FluxScript X (clases, propiedades, `...resto`, `for (k => v in x)`, `import in`, los tipos revisados).
 - [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) de BrenoCooler98 y StefanDeluxe93 (Apache 2.0): los nombres y los valores de `getStick`, `getStickStrength`, `getStickAngle` y `getTrigger`, y la cuenta de la zona muerta redonda (`FluxGamepad.hx` lo dice en su encabezado, con lo que cambia).

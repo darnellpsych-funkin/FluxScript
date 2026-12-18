@@ -170,10 +170,10 @@ class FluxPsych
 			case 'funkin.backend.MusicBeatSubstate' | 'funkin.ui.MusicBeatSubState': backend.MusicBeatSubstate;
 			case 'funkin.backend.FunkinSprite' | 'funkin.graphics.FunkinSprite': FlxSprite;
 			case 'funkin.backend.FunkinText': FlxText;
-			case 'funkin.menus.MainMenuState' | 'funkin.ui.mainmenu.MainMenuState': states.MainMenuState;
+			case 'funkin.menus.MainMenuState' | 'funkin.ui.mainmenu.MainMenuState': #if (FLUX_SLICE || PSLICE) mikolka.vslice.ui.MainMenuState #else states.MainMenuState #end;
 			case 'funkin.menus.FreeplayState' | 'funkin.ui.freeplay.FreeplayState': states.FreeplayState;
-			case 'funkin.menus.StoryMenuState' | 'funkin.ui.story.StoryMenuState': states.StoryMenuState;
-			case 'funkin.menus.TitleState' | 'funkin.ui.title.TitleState': states.TitleState;
+			case 'funkin.menus.StoryMenuState' | 'funkin.ui.story.StoryMenuState': #if (FLUX_SLICE || PSLICE) mikolka.vslice.ui.StoryMenuState #else states.StoryMenuState #end;
+			case 'funkin.menus.TitleState' | 'funkin.ui.title.TitleState': #if (FLUX_SLICE || PSLICE) mikolka.vslice.ui.title.TitleState #else states.TitleState #end;
 			case 'funkin.options.OptionsMenu' | 'funkin.ui.options.OptionsState': options.OptionsState;
 			case 'funkin.backend.system.Controls': backend.Controls;
 			default: null;
@@ -267,7 +267,7 @@ class FluxPsych
 		script.set('Countdown', backend.BaseStage.Countdown);
 		#if (!flash && sys)
 		script.set('FlxRuntimeShader', flixel.addons.display.FlxRuntimeShader);
-		script.set('ErrorHandledRuntimeShader', shaders.ErrorHandledShader.ErrorHandledRuntimeShader);
+		script.set('ErrorHandledRuntimeShader', #if (FLUX_SLICE || PSLICE) shaders.ErrorHandlerShader.ErrorHandledRuntimeShader #else shaders.ErrorHandledShader.ErrorHandledRuntimeShader #end);
 		#end
 		script.set('ShaderFilter', openfl.filters.ShaderFilter);
 		script.set('PsychCamera', backend.PsychCamera);
@@ -1411,7 +1411,7 @@ class FluxPsych
 				FlxTransitionableState.skipNextTransOut = true;
 			}
 			if (PlayState.isStoryMode)
-				MusicBeatState.switchState(new states.StoryMenuState());
+				MusicBeatState.switchState(new #if (FLUX_SLICE || PSLICE) mikolka.vslice.ui.StoryMenuState #else states.StoryMenuState #end());
 			else
 				MusicBeatState.switchState(new states.FreeplayState());
 			FlxG.sound.playMusic(Paths.music('freakyMenu'));
@@ -1544,7 +1544,11 @@ class FluxPsych
 			path = Paths.getPath('data/$songPath/$dialogueFile.json', TEXT);
 			if (textExists(path))
 			{
+				#if (FLUX_SLICE || PSLICE)
+				var dialogue:mikolka.stages.cutscenes.dialogueBox.DialogueBoxPsych.DialogueFile = mikolka.stages.cutscenes.dialogueBox.DialogueBoxPsych.parseDialogue(path);
+				#else
 				var dialogue:cutscenes.DialogueBoxPsych.DialogueFile = cutscenes.DialogueBoxPsych.parseDialogue(path);
+				#end
 				if (dialogue.dialogue.length > 0)
 				{
 					g.startDialogue(dialogue, music);
@@ -1901,7 +1905,7 @@ class FluxPsych
 			var sprite:FlxSprite = objectOf(target);
 			if (sprite == null)
 				return false;
-			sprite.shader = new shaders.ErrorHandledShader.ErrorHandledRuntimeShader(shader, code[0], code[1]);
+			sprite.shader = new #if (FLUX_SLICE || PSLICE) shaders.ErrorHandlerShader.ErrorHandledRuntimeShader #else shaders.ErrorHandledShader.ErrorHandledRuntimeShader #end(shader, code[0], code[1]);
 			return true;
 		});
 		script.set('getShaderBool', function(target:Dynamic, prop:String):Null<Bool> {
@@ -2281,7 +2285,7 @@ class FluxPsych
 			var name:String = Std.string(target);
 			cls = Type.resolveClass(name);
 			if (cls == null)
-				for (pack in ['states.', 'options.', 'states.editors.'])
+				for (pack in ['states.', 'options.', 'states.editors.' #if (FLUX_SLICE || PSLICE), 'mikolka.vslice.ui.', 'mikolka.vslice.ui.title.' #end])
 				{
 					cls = Type.resolveClass(pack + name);
 					if (cls != null)
