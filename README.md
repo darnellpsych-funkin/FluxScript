@@ -263,7 +263,7 @@ Ejemplos: [`scripts/clases.fluxx`](examples/scripts/clases.fluxx), el módulo [`
 
 ## En Flux Engine y Flux Slice Engine
 
-Flux Slice Engine (el fork de P-Slice) trae lo mismo; sus menús se llaman como los de P-Slice (`TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...). El freeplay de P-Slice es un substate encima de `MainMenuState`, así que todavía no tiene script propio.
+Flux Slice Engine (el fork de P-Slice) trae lo mismo; sus menús se llaman como los de P-Slice (`TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...). Además, en Flux Slice los substates también pueden tener script con `states/<Substate>.flux`: `FreeplayState` (en P-Slice el freeplay es un substate encima de `MainMenuState`), `PauseSubState`, `GameOverSubstate`... Ahí `game`, `add()` y `getProperty` son del substate.
 
 - **Canciones**: `mods/TuMod/scripts/` (todas las canciones), `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`, igual que los `.hx`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, `onEvent`...).
 - **Menús**: `mods/TuMod/states/MainMenuState.flux` (o el menú que sea). `switchState('MiMenu')` abre `states/MiMenu.flux` como un menú propio.
