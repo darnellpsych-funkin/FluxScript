@@ -163,7 +163,7 @@ class FluxFlixel
 		script.setDefault('playAnim', function(object:Dynamic, name:String, ?forced:Bool = false, ?reverse:Bool = false, ?startFrame:Int = 0):Bool {
 			if (object == null)
 				return false;
-			var play:Dynamic = Reflect.getProperty(object, 'playAnim');
+			var play:Dynamic = FluxFields.get(object, 'playAnim');
 			if (play != null && Reflect.isFunction(play))
 				Reflect.callMethod(object, play, [name, forced, reverse, startFrame]);
 			else if (Std.isOfType(object, FlxSprite) && (object : FlxSprite).animation != null)

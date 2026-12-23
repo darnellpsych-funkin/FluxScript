@@ -12,6 +12,7 @@ Los scripts son archivos `.flux` (y `.fluxg` para los scripts globales). **FluxS
 |---|---|
 | [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
 | [Flux Slice Engine](https://github.com/darnellpsych-funkin/Flux-Slice-Engine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
+| [basegame Flux Slice Engine](https://github.com/darnellpsych-funkin/basegame-Flux-Slice-Engine) (el juego base de FNF) | Viene incluido: los scripts de los mods de Psych Engine |
 | Psych Engine 1.0.4 | Se puede agregar (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 | P-Slice Engine 3.4 | Se puede agregar, con `PSLICE` (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 
@@ -321,6 +322,7 @@ Más cosas para el engine:
 - `FluxScript.defines.set('MI_ENGINE', true)`: para `#if MI_ENGINE` en los scripts.
 - `FluxClasses.addPackage('mi.paquete.')` y `FluxClasses.alias('Nombre', valor)`: más clases para usar sin `import`.
 - `FluxClasses.resolver`: el equivalente de los `import` de otros engines (por ejemplo `funkin.game.PlayState` de Codename).
+- `FluxFields`: si los objetos de tu engine tienen otros nombres que en Psych, acá va la traducción: `FluxFields.getter` y `setter` para los campos (`boyfriend.curCharacter`, `health = 2`), `parentFields` para los que se usan directo y `creator` para `new` (así lo hace basegame Flux Slice Engine sobre el juego base).
 - `FluxGamepad.reader`: cómo lee el engine las palancas (`getStick` y las demás la usan), si ya tiene su lectura; si no, `FluxGamepad.deadZone` es la zona muerta (0.25).
 - `FluxScript.checkSyntax(código, nombre)`: revisa el código sin ejecutarlo (null si está bien, o el error).
 - `script.persistent = true` para los scripts globales: sus `task.wait` siguen al cambiar de estado y sus módulos no se borran.
@@ -336,6 +338,7 @@ Ojo con el "sin `import`": una clase que el juego no usa en ninguna parte no que
 
 - `src/fluxscript/FluxScript.hx`: el script (cargar, ejecutar, llamar funciones, `on`, `shared`...).
 - `src/fluxscript/FluxInterp.hx` y `FluxParser.hx`: el intérprete y el parser de hscript-iris con los agregados.
+- `src/fluxscript/FluxFields.hx`: cómo se leen, se cambian y se crean los objetos del juego (para engines con otros nombres).
 - `src/fluxscript/FluxSyntax.hx`: los textos con variables.
 - `src/fluxscript/FluxAsync.hx`: `task.wait` dentro de las funciones (reescribe lo que sigue a cada espera).
 - `src/fluxscript/FluxTasks.hx`: las esperas y las tareas (`FluxTask`).
@@ -355,7 +358,7 @@ cd test
 haxe test.hxml
 ```
 
-Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo de Luau, las clases de FluxScript X, en `TestClases.hx`, y la cuenta de las palancas, en `TestGamepad.hx`) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
+Prueban lo nuevo de FluxScript sin Flixel (también `task.wait`, `require`, lo de Luau, las clases de FluxScript X, en `TestClases.hx`, la cuenta de las palancas, en `TestGamepad.hx`, y los nombres de otro engine, en `TestFields.hx`) y que los ejemplos se lean bien. `haxe test-cpp.hxml` hace lo mismo en C++.
 
 ## Créditos
 

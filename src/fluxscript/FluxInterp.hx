@@ -18,6 +18,10 @@ import fluxscript.FluxClass;
  *  - executeNested: importCode/loadstring desde una función no le borran sus variables.
  *  - callProtected: un error atrapado desde Haxe (pcall) no rompe las variables locales.
  *  - `i++` / `i--` sobre variables locales (hscript-iris 1.1 no las cambiaba).
+ *  - Los campos de los objetos pasan por FluxFields: un engine puede traducir los nombres
+ *    de Psych a los suyos.
+ *  - Si el juego llama solo a una función del script (el onComplete de un FlxTween, una
+ *    señal...) y falla, el error se avisa y el juego sigue.
  *
  * En FluxScript X (`expanded`, los `.fluxx`) además: las clases del script (FluxClass),
  * con `this`, `super`, propiedades y `static`; `valor is Tipo`, `cast`, valores por
@@ -50,6 +54,9 @@ class FluxInterp extends Interp
 
 	var parentFields:Map<String, Bool> = new Map<String, Bool>();
 
+	/** Cuántas llamadas del engine al script están en curso (con 0, a la función la llamó Haxe solo). */
+	var running:Int = 0;
+
 	public function new()
 	{
 		super();
@@ -62,13 +69,8 @@ class FluxInterp extends Interp
 	{
 		parent = value;
 		parentFields = new Map<String, Bool>();
-		if (value != null)
-		{
-			var cls:Class<Dynamic> = Type.getClass(value);
-			if (cls != null)
-				for (field in Type.getInstanceFields(cls))
-					parentFields.set(field, true);
-		}
+		for (field in FluxFields.fieldsOf(value))
+			parentFields.set(field, true);
 		return value;
 	}
 
@@ -94,7 +96,7 @@ class FluxInterp extends Interp
 		if (imports.exists(id))
 			return imports.get(id);
 		if (parent != null && parentFields.exists(id))
-			return Reflect.getProperty(parent, id);
+			return FluxFields.get(parent, id);
 
 		// sin import: FlxBackdrop, BitmapData, HealthIcon...
 		var first:Int = StringTools.fastCodeAt(id, 0);
@@ -272,7 +274,7 @@ class FluxInterp extends Interp
 				return setProperty(id, expr(e2));
 			case EIdent(id) if (isParentField(id)):
 				var value:Dynamic = expr(e2);
-				Reflect.setProperty(parent, id, value);
+				FluxFields.set(parent, id, value);
 				return value;
 			default:
 				return super.assign(e1, e2);
@@ -288,8 +290,8 @@ class FluxInterp extends Interp
 			case EIdent(id) if (expanded && locals.get(id) == null && scriptProps.exists(id)):
 				return setProperty(id, fop(getProperty(id), expr(e2)));
 			case EIdent(id) if (isParentField(id)):
-				var value:Dynamic = fop(Reflect.getProperty(parent, id), expr(e2));
-				Reflect.setProperty(parent, id, value);
+				var value:Dynamic = fop(FluxFields.get(parent, id), expr(e2));
+				FluxFields.set(parent, id, value);
 				return value;
 			default:
 				return super.evalAssignOp(op, fop, e1, e2);
@@ -311,9 +313,9 @@ class FluxInterp extends Interp
 				setProperty(id, value);
 				return prefix ? value : old;
 			case EIdent(id) if (isParentField(id)):
-				var old:Dynamic = Reflect.getProperty(parent, id);
+				var old:Dynamic = FluxFields.get(parent, id);
 				var value:Dynamic = old + delta;
-				Reflect.setProperty(parent, id, value);
+				FluxFields.set(parent, id, value);
 				return prefix ? value : old;
 			case EIdent(id) if (locals.get(id) != null):
 				// hscript-iris 1.1 no cambia las variables locales con ++ y -- (`var i = 0; i++;` dejaba 0)
@@ -355,12 +357,16 @@ class FluxInterp extends Interp
 		var oldDeclared:Int = declared.length;
 		var oldTry:Bool = inTry;
 		var oldThis:Int = thisStack.length;
+		running++;
 		try
 		{
-			return Reflect.callMethod(null, fn, args != null ? args : []);
+			var result:Dynamic = Reflect.callMethod(null, fn, args != null ? args : []);
+			running--;
+			return result;
 		}
 		catch (err:Dynamic)
 		{
+			running--;
 			locals = oldLocals;
 			depth = oldDepth;
 			if (declared.length > oldDeclared)
@@ -383,11 +389,13 @@ class FluxInterp extends Interp
 		var oldDeclared = declared;
 		var oldThis:Array<FluxThis> = thisStack;
 		thisStack = [];
+		running++;
 		try
 		{
 			if (expanded)
 				declareClasses(e);
 			var result:Dynamic = execute(e);
+			running--;
 			locals = oldLocals;
 			depth = oldDepth;
 			declared = oldDeclared;
@@ -396,11 +404,37 @@ class FluxInterp extends Interp
 		}
 		catch (err:Dynamic)
 		{
+			running--;
 			locals = oldLocals;
 			depth = oldDepth;
 			declared = oldDeclared;
 			thisStack = oldThis;
 			throw err;
+		}
+	}
+
+	/**
+	 * El cuerpo de una función. Si la llamó Haxe solo (el onComplete de un FlxTween, una señal,
+	 * un botón...) y falla, se avisa en vez de cerrar el juego.
+	 */
+	override function exprReturn(e:Expr):Dynamic
+	{
+		if (running > 0 || script == null)
+			return super.exprReturn(e);
+		running++;
+		try
+		{
+			var result:Dynamic = super.exprReturn(e);
+			running--;
+			return result;
+		}
+		catch (err:Dynamic)
+		{
+			running--;
+			inTry = false;
+			if (script != null)
+				script.error('Error en un callback: ' + FluxScript.errorText(err));
+			return null;
 		}
 	}
 
@@ -453,7 +487,9 @@ class FluxInterp extends Interp
 			if (owner != null)
 				return owner.get(f);
 		}
-		return super.get(o, f);
+		if (o == null)
+			error(EInvalidAccess(f));
+		return FluxFields.get(o, f);
 	}
 
 	override function set(o:Dynamic, f:String, v:Dynamic):Dynamic
@@ -466,7 +502,10 @@ class FluxInterp extends Interp
 			if (owner != null)
 				return owner.set(f, v);
 		}
-		return super.set(o, f, v);
+		if (o == null)
+			error(EInvalidAccess(f));
+		FluxFields.set(o, f, v);
+		return v;
 	}
 
 	/** `super(...)` en un constructor. */
@@ -489,7 +528,10 @@ class FluxInterp extends Interp
 			if (cls != null)
 				return cls.instantiate(args);
 		}
-		return super.cnew(cl, args);
+		var type:Dynamic = Type.resolveClass(cl);
+		if (type == null)
+			type = resolve(cl);
+		return FluxFields.create(type, args);
 	}
 
 	/** La clase del script con ese nombre (`Enemigo` o `modulo.Enemigo`), o null. */

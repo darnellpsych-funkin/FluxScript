@@ -3,8 +3,8 @@
 	"url": "https://github.com/darnellpsych-funkin/FluxScript",
 	"description": "Addon de HScript para FNF: el HScript de Psych Engine 1.0 con clases sin import, campos del juego directo, textos con variables, on(), shared, lo de Luau y la API de Lua de Psych. FluxScript X (.fluxx): clases en el script y lo de RuleScript y SScript.",
 	"tags": ["fnf", "hscript", "scripting", "psych", "flixel"],
-	"version": "1.3.1",
-	"releasenote": "P-Slice Engine: FluxPsych usa sus menús, sus diálogos y su shader (con -D PSLICE, o FLUX_SLICE en Flux Slice Engine), y sus paquetes de mikolka están en las clases sin import.",
+	"version": "1.4.0",
+	"releasenote": "FluxFields: un engine puede traducir los nombres de Psych a los de sus objetos (lo usa basegame Flux Slice Engine, sobre el juego base de FNF). Una función del script que llama el juego solo (el onComplete de un FlxTween, una señal) y falla avisa en vez de cerrar el juego.",
 	"classPath": "src",
 	"dependencies": {
 		"hscript-iris": ""
