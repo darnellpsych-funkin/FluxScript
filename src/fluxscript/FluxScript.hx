@@ -37,7 +37,7 @@ import fluxscript.FluxTasks.FluxTask;
 @:allow(fluxscript.FluxLib)
 class FluxScript
 {
-	public static inline var VERSION:String = '1.3.1';
+	public static inline var VERSION:String = '1.4.0';
 
 	/** Las extensiones de FluxScript X (expandido): `.fluxx` y su versión global `.fluxgx`. */
 	public static var EXPANDED_EXTENSIONS(default, null):Array<String> = ['.fluxx', '.fluxgx'];
