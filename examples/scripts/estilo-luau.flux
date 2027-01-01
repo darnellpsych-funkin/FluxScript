@@ -49,6 +49,6 @@ function goodNoteHit(note) {
 }
 
 function noteMiss(note) {
-	warn('fallo número $misses'); // un aviso (en amarillo en Flux Engine)
+	warn('fallo número $misses'); // un aviso (en amarillo en SKEngine)
 	task.delay(0.3, function() health = math.clamp(health, 0.1, 2));
 }
