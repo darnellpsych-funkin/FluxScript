@@ -10,9 +10,9 @@ Los scripts son archivos `.flux` (y `.fluxg` para los scripts globales). **FluxS
 
 | Engine | Estado |
 |---|---|
-| [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
-| [Flux Slice Engine](https://github.com/darnellpsych-funkin/Flux-Slice-Engine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
-| [basegame Flux Slice Engine](https://github.com/darnellpsych-funkin/basegame-Flux-Slice-Engine) (el juego base de FNF) | Viene incluido: los scripts de los mods de Psych Engine |
+| [SKEngine](https://github.com/darnellpsych-funkin/FNF-SKEngine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
+| [SK Slice Engine](https://github.com/darnellpsych-funkin/SK-Slice-Engine) | Viene incluido: canciones, escenarios, personajes, eventos, menús y scripts globales |
+| [basegame SK Slice Engine](https://github.com/darnellpsych-funkin/basegame-SK-Slice-Engine) (el juego base de FNF) | Viene incluido: los scripts de los mods de Psych Engine |
 | Psych Engine 1.0.4 | Se puede agregar (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 | P-Slice Engine 3.4 | Se puede agregar, con `PSLICE` (ver [Agregarlo a un engine](#agregarlo-a-un-engine)) |
 
@@ -169,11 +169,11 @@ Los tags son los mismos que usan los `.lua` (`setVar`/`getVar`), así que un `.l
 
 ### El preset de los `.hxs`
 
-Las ayudas cortas de los `.hxs` de Flux Engine también están en todos lados: `makeSprite(x, y, 'imagen')`, `makeAnimatedSprite(x, y, 'atlas')`, `makeText(x, y, ancho, 'texto', 24)`, `addAnim(sprite, 'idle', 'prefijo', 24, true)`, `tween(obj, {alpha: 0}, 1, 'quadOut', alTerminar)`, `tweenColor`, `cancelTweens`, `timer(1.5, función, vueltas)`, `lerp`, `clamp`, `randomInt`/`Float`/`Bool`, `switchState('MainMenuState')`, `resetState()` y el mouse (`mouseX()`, `mouseY()`, `mouseOverlaps(sprite)`...). Si el engine ya tiene las suyas, se usan las del engine.
+Las ayudas cortas de los `.hxs` de SKEngine también están en todos lados: `makeSprite(x, y, 'imagen')`, `makeAnimatedSprite(x, y, 'atlas')`, `makeText(x, y, ancho, 'texto', 24)`, `addAnim(sprite, 'idle', 'prefijo', 24, true)`, `tween(obj, {alpha: 0}, 1, 'quadOut', alTerminar)`, `tweenColor`, `cancelTweens`, `timer(1.5, función, vueltas)`, `lerp`, `clamp`, `randomInt`/`Float`/`Bool`, `switchState('MainMenuState')`, `resetState()` y el mouse (`mouseX()`, `mouseY()`, `mouseOverlaps(sprite)`...). Si el engine ya tiene las suyas, se usan las del engine.
 
 ### Las palancas del control
 
-Las palancas y los gatillos del control, con los mismos nombres y valores que en [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) y en Flux Engine:
+Las palancas y los gatillos del control, con los mismos nombres y valores que en [MultiSlice](https://github.com/MultiSliceCrew/MultiSlice) y en SKEngine:
 
 ```haxe
 var palanca = getStick();          // {x, y}, de -1 a 1 (abajo y derecha positivos)
@@ -183,7 +183,7 @@ var angulo = getStickAngle();      // en grados: 0 es la derecha y 90 arriba; -1
 var gatillo = getTrigger('right'); // de 0 a 1
 ```
 
-La palanca se lee con una **zona muerta redonda**: hasta el 25% da 0 (así un control gastado no mueve nada solo), y desde ahí crece hasta 1 al 95%, sin saltos. El último parámetro (opcional) es el número del control; sin él, el último que se usó. En un `.lua`, `getStick` devuelve una lista (`palanca[1]` es la x); en FluxScript, `palanca.x` y `palanca.y`. Si el engine ya tiene las suyas, se usan las del engine (en Flux Engine, con su opción de zona muerta). Ejemplo: [`scripts/palancas.flux`](examples/scripts/palancas.flux).
+La palanca se lee con una **zona muerta redonda**: hasta el 25% da 0 (así un control gastado no mueve nada solo), y desde ahí crece hasta 1 al 95%, sin saltos. El último parámetro (opcional) es el número del control; sin él, el último que se usó. En un `.lua`, `getStick` devuelve una lista (`palanca[1]` es la x); en FluxScript, `palanca.x` y `palanca.y`. Si el engine ya tiene las suyas, se usan las del engine (en SKEngine, con su opción de zona muerta). Ejemplo: [`scripts/palancas.flux`](examples/scripts/palancas.flux).
 
 ### Otros
 
@@ -262,21 +262,21 @@ add(new EstrellaRapida(100, 100)); // es un FlxSprite de verdad
 
 Ejemplos: [`scripts/clases.fluxx`](examples/scripts/clases.fluxx), el módulo [`modules/Marcador.fluxx`](examples/modules/Marcador.fluxx) y el global [`scripts/global/tiempo.fluxgx`](examples/scripts/global/tiempo.fluxgx).
 
-## En Flux Engine y Flux Slice Engine
+## En SKEngine y SK Slice Engine
 
-Flux Slice Engine (el fork de P-Slice) trae lo mismo; sus menús se llaman como los de P-Slice (`TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...). Además, en Flux Slice los substates también pueden tener script con `states/<Substate>.flux`: `FreeplayState` (en P-Slice el freeplay es un substate encima de `MainMenuState`), `PauseSubState`, `GameOverSubstate`... Ahí `game`, `add()` y `getProperty` son del substate.
+SK Slice Engine (el fork de P-Slice) trae lo mismo; sus menús se llaman como los de P-Slice (`TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...). Además, en SK Slice los substates también pueden tener script con `states/<Substate>.flux`: `FreeplayState` (en P-Slice el freeplay es un substate encima de `MainMenuState`), `PauseSubState`, `GameOverSubstate`... Ahí `game`, `add()` y `getProperty` son del substate.
 
 - **Canciones**: `mods/TuMod/scripts/` (todas las canciones), `data/<canción>/`, `stages/`, `characters/`, `custom_notetypes/` y `custom_events/`, igual que los `.hx`. Reciben los mismos callbacks (`onCreate`, `onCreatePost`, `onUpdate`, `onBeatHit`, `goodNoteHit`, `onEvent`...).
 - **Menús**: `mods/TuMod/states/MainMenuState.flux` (o el menú que sea). `switchState('MiMenu')` abre `states/MiMenu.flux` como un menú propio.
 - **Globales**: un `.fluxg` en `mods/TuMod/scripts/`, o un `.flux` en `mods/TuMod/scripts/global/`. Corren siempre, en todos los menús y canciones, sin reiniciarse.
-- Además tienen todo el preset de los `.hxs` de Flux (`makeText`, `makeSprite`, `tween`, `timer`, `switchState`, `importScript`...), también en los módulos de `require`.
+- Además tienen todo el preset de los `.hxs` de SKEngine (`makeText`, `makeSprite`, `tween`, `timer`, `switchState`, `importScript`...), también en los módulos de `require`.
 - En los scripts globales, los `task.wait` y `task.delay` siguen aunque cambie el menú o la canción.
 - Desde Lua: `runFluxScript(código, ?función, ?argumentos)`, `addFluxScript('scripts/algo.flux')` y `runFluxFunction('fluxscript', función, argumentos)`.
 - FluxScript X: los `.fluxx` van en los mismos lugares que los `.flux`, y los `.fluxgx` son los globales (en `mods/TuMod/scripts/`). Desde Lua: `runFluxScriptX(código, ?función, ?argumentos)` y `runFluxFunction('fluxscriptx', ...)`.
 
 ## Ejemplos
 
-En [`examples/`](examples) (para Flux Engine):
+En [`examples/`](examples) (para SKEngine):
 
 - [`scripts/ejemplo.flux`](examples/scripts/ejemplo.flux): lo nuevo de FluxScript en una canción.
 - [`scripts/estilo-lua.flux`](examples/scripts/estilo-lua.flux): la API de Lua de Psych.
@@ -291,9 +291,9 @@ En [`examples/`](examples) (para Flux Engine):
 
 Necesita `hscript-iris` (Psych 1.0 ya lo trae) y Flixel. `fluxscript.psych.FluxPsych` está hecho para Psych Engine 1.0.4. Con `-D hscriptPos` (Psych ya lo tiene) los errores dicen la línea.
 
-En **P-Slice Engine** agrega `<define name="PSLICE" />` en `Project.xml`: así FluxPsych usa los menús de P-Slice (`mikolka.vslice.ui`), su `DialogueBoxPsych` y su `ErrorHandledRuntimeShader`, y sus paquetes de `mikolka` se pueden usar sin `import`. Flux Slice Engine ya lo hace con su define `FLUX_SLICE`.
+En **P-Slice Engine** agrega `<define name="PSLICE" />` en `Project.xml`: así FluxPsych usa los menús de P-Slice (`mikolka.vslice.ui`), su `DialogueBoxPsych` y su `ErrorHandledRuntimeShader`, y sus paquetes de `mikolka` se pueden usar sin `import`. SK Slice Engine ya lo hace con su define `FLUX_SLICE`.
 
-1. Copia `src/fluxscript` a la carpeta `source/` del engine (así lo hace Flux Engine), o instálalo con `haxelib git fluxscript https://github.com/darnellpsych-funkin/FluxScript` y agrega `<haxelib name="fluxscript" />` en `Project.xml`.
+1. Copia `src/fluxscript` a la carpeta `source/` del engine (así lo hace SKEngine), o instálalo con `haxelib git fluxscript https://github.com/darnellpsych-funkin/FluxScript` y agrega `<haxelib name="fluxscript" />` en `Project.xml`.
 2. Crea los scripts y llama sus funciones:
 
 ```haxe
@@ -322,7 +322,7 @@ Más cosas para el engine:
 - `FluxScript.defines.set('MI_ENGINE', true)`: para `#if MI_ENGINE` en los scripts.
 - `FluxClasses.addPackage('mi.paquete.')` y `FluxClasses.alias('Nombre', valor)`: más clases para usar sin `import`.
 - `FluxClasses.resolver`: el equivalente de los `import` de otros engines (por ejemplo `funkin.game.PlayState` de Codename).
-- `FluxFields`: si los objetos de tu engine tienen otros nombres que en Psych, acá va la traducción: `FluxFields.getter` y `setter` para los campos (`boyfriend.curCharacter`, `health = 2`), `parentFields` para los que se usan directo y `creator` para `new` (así lo hace basegame Flux Slice Engine sobre el juego base).
+- `FluxFields`: si los objetos de tu engine tienen otros nombres que en Psych, acá va la traducción: `FluxFields.getter` y `setter` para los campos (`boyfriend.curCharacter`, `health = 2`), `parentFields` para los que se usan directo y `creator` para `new` (así lo hace basegame SK Slice Engine sobre el juego base).
 - `FluxGamepad.reader`: cómo lee el engine las palancas (`getStick` y las demás la usan), si ya tiene su lectura; si no, `FluxGamepad.deadZone` es la zona muerta (0.25).
 - `FluxScript.checkSyntax(código, nombre)`: revisa el código sin ejecutarlo (null si está bien, o el error).
 - `script.persistent = true` para los scripts globales: sus `task.wait` siguen al cambiar de estado y sus módulos no se borran.
